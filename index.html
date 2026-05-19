@@ -1,0 +1,1364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRON REPUBLIC — Forge Your Edge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,600;0,700;0,900;1,900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #080808;
+  --off-black: #0F0F0F;
+  --dark: #141414;
+  --panel: #1A1A1A;
+  --border: rgba(255,255,255,0.06);
+  --red: #E8202A;
+  --red-dim: #A01820;
+  --red-glow: rgba(232,32,42,0.18);
+  --white: #F5F5F0;
+  --muted: rgba(245,245,240,0.45);
+  --faint: rgba(245,245,240,0.1);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--black);
+  color: var(--white);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+.cursor {
+  position: fixed;
+  width: 12px; height: 12px;
+  background: var(--red);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.08s, width 0.2s, height 0.2s, background 0.2s;
+  mix-blend-mode: normal;
+}
+.cursor-ring {
+  position: fixed;
+  width: 38px; height: 38px;
+  border: 1px solid rgba(232,32,42,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: transform 0.18s ease, width 0.3s, height 0.3s;
+}
+body:hover .cursor { opacity: 1; }
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9990;
+  opacity: 0.6;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem 3.5rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(8,8,8,0.85);
+  backdrop-filter: blur(16px);
+}
+
+.logo {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+}
+.logo span { color: var(--red); }
+
+nav ul { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+nav a {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+nav a:hover { color: var(--white); }
+
+.nav-cta {
+  background: var(--red) !important;
+  color: var(--white) !important;
+  padding: 0.6rem 1.5rem;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  font-weight: 600 !important;
+  transition: background 0.2s !important;
+}
+.nav-cta:hover { background: #c01820 !important; color: var(--white) !important; }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 3.5rem 5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Animated grid background */
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridShift 20s linear infinite;
+}
+
+@keyframes gridShift {
+  from { background-position: 0 0; }
+  to { background-position: 60px 60px; }
+}
+
+/* Diagonal red slash */
+.hero-slash {
+  position: absolute;
+  top: -10%;
+  right: 12%;
+  width: 3px;
+  height: 130vh;
+  background: var(--red);
+  transform: rotate(12deg);
+  opacity: 0.6;
+  transform-origin: top center;
+}
+.hero-slash::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 12px;
+  width: 1px;
+  height: 100%;
+  background: var(--red);
+  opacity: 0.3;
+}
+
+/* Big number background */
+.hero-bg-num {
+  position: absolute;
+  right: -2rem;
+  bottom: -3rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: clamp(16rem, 28vw, 32rem);
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.04);
+  letter-spacing: -0.04em;
+  user-select: none;
+  pointer-events: none;
+}
+
+.hero-eyebrow {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--red);
+  font-weight: 600;
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.hero-eyebrow::before {
+  content: '';
+  display: block;
+  width: 3rem;
+  height: 2px;
+  background: var(--red);
+}
+
+h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: clamp(5rem, 12vw, 13rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  margin-bottom: 2.5rem;
+  position: relative;
+}
+
+h1 .outline {
+  -webkit-text-stroke: 2px var(--white);
+  color: transparent;
+}
+
+h1 .red { color: var(--red); }
+
+.hero-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.hero-desc {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 38ch;
+  font-weight: 300;
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.btn-primary {
+  background: var(--red);
+  color: var(--white);
+  padding: 1.1rem 3rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  transition: all 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0.1);
+  transform: translateX(-100%);
+  transition: transform 0.3s;
+}
+.btn-primary:hover::before { transform: translateX(0); }
+.btn-primary:hover { transform: translateY(-2px); }
+
+.btn-outline {
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--white);
+  padding: 1rem 2.5rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  transition: all 0.2s;
+}
+.btn-outline:hover { background: var(--faint); border-color: rgba(255,255,255,0.4); }
+
+.hero-stats-strip {
+  position: absolute;
+  right: 3.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  text-align: right;
+}
+.h-stat-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 2.8rem;
+  color: var(--white);
+  line-height: 1;
+  display: block;
+}
+.h-stat-num span { color: var(--red); }
+.h-stat-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* TICKER */
+.ticker {
+  background: var(--red);
+  padding: 0.85rem 0;
+  overflow: hidden;
+}
+.ticker-track {
+  display: flex;
+  gap: 4rem;
+  animation: ticker 18s linear infinite;
+  white-space: nowrap;
+}
+.ticker-item {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--white);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+}
+.ticker-sep {
+  width: 6px; height: 6px;
+  background: rgba(255,255,255,0.4);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* PROGRAMS */
+.programs {
+  padding: 7rem 3.5rem;
+  background: var(--off-black);
+}
+
+.sec-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 4rem;
+}
+
+.sec-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--red);
+  font-weight: 600;
+  margin-bottom: 0.7rem;
+}
+
+h2 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+}
+
+.prog-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+}
+
+.prog-card {
+  background: var(--dark);
+  padding: 2.5rem 2rem;
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s;
+  cursor: default;
+}
+.prog-card:hover { background: #1f1f1f; }
+.prog-card:hover .prog-bar { width: 100%; }
+.prog-card:hover .prog-icon { color: var(--red); transform: scale(1.1); }
+
+.prog-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 2px;
+  width: 0%;
+  background: var(--red);
+  transition: width 0.4s ease;
+}
+
+.prog-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 4rem;
+  color: rgba(255,255,255,0.04);
+  line-height: 1;
+  margin-bottom: 1rem;
+  letter-spacing: -0.04em;
+}
+
+.prog-icon {
+  font-size: 2rem;
+  margin-bottom: 1.2rem;
+  display: block;
+  transition: color 0.3s, transform 0.3s;
+  color: var(--muted);
+}
+
+.prog-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.8rem;
+}
+
+.prog-desc {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.65;
+  font-weight: 300;
+}
+
+/* TRAINERS */
+.trainers {
+  padding: 7rem 3.5rem;
+  background: var(--black);
+}
+
+.trainer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 4rem;
+}
+
+.trainer-card {
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+  background: var(--dark);
+  transition: border-color 0.3s;
+}
+.trainer-card:hover { border-color: var(--red); }
+.trainer-card:hover .trainer-overlay { opacity: 1; }
+.trainer-card:hover .trainer-socials { transform: translateY(0); opacity: 1; }
+
+.trainer-visual {
+  height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.trainer-visual.v1 { background: linear-gradient(160deg, #1a1a1a 0%, #0d0d0d 100%); }
+.trainer-visual.v2 { background: linear-gradient(160deg, #1c1010 0%, #0d0808 100%); }
+.trainer-visual.v3 { background: linear-gradient(160deg, #101018 0%, #080810 100%); }
+
+/* SVG person silhouette */
+.silhouette { opacity: 0.7; }
+
+.trainer-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(232,32,42,0.15), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.trainer-socials {
+  position: absolute;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  gap: 0.5rem;
+  transform: translateY(10px);
+  opacity: 0;
+  transition: all 0.3s;
+}
+
+.social-btn {
+  width: 36px; height: 36px;
+  background: var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: 'Barlow Condensed', sans-serif;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  color: white;
+}
+
+.trainer-info { padding: 1.5rem; }
+
+.trainer-spec {
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.trainer-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.trainer-exp {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.3rem;
+}
+
+/* PRICING */
+.pricing {
+  padding: 7rem 3.5rem;
+  background: var(--off-black);
+}
+
+.plan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  margin-top: 4rem;
+}
+
+.plan-card {
+  border: 1px solid var(--border);
+  padding: 2.5rem;
+  position: relative;
+  background: var(--dark);
+  transition: border-color 0.3s, transform 0.3s;
+}
+.plan-card:hover { transform: translateY(-4px); border-color: rgba(255,255,255,0.15); }
+.plan-card.featured {
+  border-color: var(--red);
+  background: #130b0b;
+}
+
+.plan-badge {
+  position: absolute;
+  top: -1px; right: 2rem;
+  background: var(--red);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0.35rem 1rem;
+  color: var(--white);
+}
+
+.plan-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.5rem;
+}
+
+.plan-price {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 4.5rem;
+  line-height: 1;
+  color: var(--white);
+  letter-spacing: -0.03em;
+}
+
+.plan-price sup {
+  font-size: 1.5rem;
+  vertical-align: super;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.plan-period {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 2rem;
+  margin-top: 0.3rem;
+}
+
+.plan-divider {
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 1.8rem;
+}
+
+.plan-features { list-style: none; margin-bottom: 2.5rem; }
+.plan-features li {
+  font-size: 0.88rem;
+  color: var(--muted);
+  padding: 0.55rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+.plan-features li:last-child { border-bottom: none; }
+.plan-features li::before {
+  content: '';
+  width: 16px; height: 16px;
+  background: var(--red);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+  flex-shrink: 0;
+}
+.plan-features li.off { opacity: 0.35; }
+.plan-features li.off::before {
+  background: var(--muted);
+  clip-path: polygon(20% 0%,0% 20%,30% 50%,0% 80%,20% 100%,50% 70%,80% 100%,100% 80%,70% 50%,100% 20%,80% 0%,50% 30%);
+}
+
+/* TRANSFORMATION SECTION */
+.transform {
+  padding: 7rem 3.5rem;
+  background: var(--black);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6rem;
+  align-items: center;
+}
+
+.transform-visual {
+  position: relative;
+}
+
+.transform-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.t-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 0.5rem;
+}
+.t-bar-track {
+  height: 6px;
+  background: var(--panel);
+  border-radius: 0;
+  overflow: hidden;
+}
+.t-bar-fill {
+  height: 100%;
+  background: var(--red);
+  transform-origin: left;
+  animation: barGrow 1.5s ease both;
+}
+
+@keyframes barGrow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.big-quote {
+  position: absolute;
+  top: -3rem;
+  left: -2rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 12rem;
+  color: rgba(232,32,42,0.06);
+  line-height: 1;
+  pointer-events: none;
+}
+
+.transform-content .sec-tag { margin-bottom: 0.7rem; }
+.transform-content h2 { margin-bottom: 1.5rem; }
+.transform-content p {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--muted);
+  font-weight: 300;
+  margin-bottom: 2rem;
+}
+
+.results-row {
+  display: flex;
+  gap: 2rem;
+  margin-top: 2.5rem;
+}
+.r-stat {
+  border-left: 2px solid var(--red);
+  padding-left: 1rem;
+}
+.r-num {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 2.2rem;
+  color: var(--white);
+  line-height: 1;
+  display: block;
+}
+.r-label {
+  font-size: 0.72rem;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* CTA BANNER */
+.cta-banner {
+  padding: 6rem 3.5rem;
+  background: var(--red);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-banner::before {
+  content: 'NOW';
+  position: absolute;
+  right: -2rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 20rem;
+  color: rgba(0,0,0,0.1);
+  line-height: 1;
+  pointer-events: none;
+  letter-spacing: -0.04em;
+}
+
+.cta-banner h2 {
+  font-size: clamp(2.5rem, 5vw, 5rem);
+  color: var(--white);
+}
+
+.cta-banner .btn-white {
+  background: var(--white);
+  color: var(--red);
+  padding: 1.2rem 3.5rem;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 900;
+  font-size: 1rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.cta-banner .btn-white:hover { transform: scale(1.03); }
+
+/* SCHEDULE STRIP */
+.schedule {
+  background: var(--dark);
+  padding: 4rem 3.5rem;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.schedule-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1px;
+  background: var(--border);
+  margin-top: 2.5rem;
+}
+
+.day-col {
+  background: var(--dark);
+  padding: 1.2rem 0.8rem;
+}
+
+.day-name {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 1rem;
+}
+
+.class-pill {
+  background: var(--panel);
+  border-left: 2px solid var(--red);
+  padding: 0.5rem 0.6rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.class-pill strong {
+  display: block;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: var(--white);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.class-pill.rest {
+  border-left-color: rgba(255,255,255,0.1);
+  opacity: 0.4;
+}
+
+/* FOOTER */
+footer {
+  background: var(--off-black);
+  padding: 4rem 3.5rem 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.footer-top {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+
+.footer-brand .logo { font-size: 1.8rem; display: block; margin-bottom: 1rem; }
+
+.footer-brand p {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.7;
+  font-weight: 300;
+  max-width: 28ch;
+}
+
+.footer-col h4 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--red);
+  margin-bottom: 1.2rem;
+}
+
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 0.6rem; }
+.footer-col a {
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--white); }
+
+.footer-bottom {
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.2); }
+
+/* ANIMATIONS */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero-eyebrow { animation: fadeInUp 0.6s 0.1s both; }
+h1 { animation: fadeInUp 0.7s 0.2s both; }
+.hero-bottom { animation: fadeInUp 0.7s 0.4s both; }
+.hero-stats-strip { animation: fadeInUp 0.7s 0.5s both; }
+
+/* MOBILE */
+@media (max-width: 900px) {
+  nav { padding: 1.2rem 1.5rem; }
+  nav ul { display: none; }
+  .hero { padding: 0 1.5rem 3rem; }
+  .hero-stats-strip { display: none; }
+  .hero-bg-num { font-size: 10rem; }
+  .programs, .trainers, .pricing, .transform, .cta-banner, .schedule, footer { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .prog-grid { grid-template-columns: 1fr 1fr; }
+  .trainer-grid, .plan-grid { grid-template-columns: 1fr; }
+  .transform { grid-template-columns: 1fr; gap: 3rem; }
+  .schedule-grid { grid-template-columns: repeat(4, 1fr); }
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .cta-banner { flex-direction: column; text-align: center; }
+  body { cursor: auto; }
+  .cursor, .cursor-ring { display: none; }
+}
+</style>
+<script>
+    (function(){
+      var PROJECT_ID = window.location.hostname || 'unknown';
+      var REPORT_URL = 'https://sultry-doormat-rope.ngrok-free.dev/api/report-bug';
+      window.addEventListener('error', function(event) {
+        try {
+          fetch(REPORT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true' },
+            body: JSON.stringify({
+              project_id: PROJECT_ID,
+              url: window.location.href,
+              error_type: 'javascript',
+              error_message: event.message,
+              stack_trace: event.error ? event.error.stack : null,
+              user_agent: navigator.userAgent,
+              timestamp: new Date().toISOString()
+            })
+          }).catch(function(e) { console.log('JAVAS reporter:', e); });
+        } catch(e) {}
+      });
+      console.log('JAVAS Bug Reporter active for', PROJECT_ID);
+    })();
+    </script>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">IRON <span>REP</span>UBLIC</div>
+  <ul>
+    <li><a href="#programs">Programs</a></li>
+    <li><a href="#trainers">Trainers</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#schedule">Schedule</a></li>
+    <li><a href="#pricing" class="nav-cta">Join Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-slash"></div>
+  <div class="hero-bg-num">X</div>
+
+  <div class="hero-stats-strip">
+    <div>
+      <span class="h-stat-num">2,400<span>+</span></span>
+      <span class="h-stat-label">Active Members</span>
+    </div>
+    <div>
+      <span class="h-stat-num">18<span>+</span></span>
+      <span class="h-stat-label">Expert Trainers</span>
+    </div>
+    <div>
+      <span class="h-stat-num">5<span>★</span></span>
+      <span class="h-stat-label">Google Rating</span>
+    </div>
+  </div>
+
+  <div class="hero-eyebrow">Johannesburg · Est. 2015 · Premium Facility</div>
+  <h1>
+    <span class="outline">FORGE</span><br>
+    YOUR<br>
+    <span class="red">EDGE.</span>
+  </h1>
+  <div class="hero-bottom">
+    <p class="hero-desc">No fluff. No excuses. Iron Republic is built for people who are serious about results — world-class equipment, elite coaching, and a culture that doesn't tolerate mediocrity.</p>
+    <div class="hero-actions">
+      <a href="#pricing" class="btn-primary">Start Today — Free Week</a>
+      <a href="#programs" class="btn-outline">View Programs</a>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span class="ticker-item">Open 24/7 <span class="ticker-sep"></span></span>
+    <span class="ticker-item">300+ Equipment Pieces <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Strength &amp; Conditioning <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Olympic Lifting Platform <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Free Week Trial <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Recovery Suite &amp; Sauna <span class="ticker-sep"></span></span>
+    <span class="ticker-item">No Lock-in Contracts <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Open 24/7 <span class="ticker-sep"></span></span>
+    <span class="ticker-item">300+ Equipment Pieces <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Strength &amp; Conditioning <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Olympic Lifting Platform <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Free Week Trial <span class="ticker-sep"></span></span>
+    <span class="ticker-item">Recovery Suite &amp; Sauna <span class="ticker-sep"></span></span>
+    <span class="ticker-item">No Lock-in Contracts <span class="ticker-sep"></span></span>
+  </div>
+</div>
+
+<!-- PROGRAMS -->
+<section class="programs" id="programs">
+  <div class="sec-head">
+    <div>
+      <div class="sec-tag">What We Offer</div>
+      <h2>TRAIN LIKE<br>YOU MEAN IT</h2>
+    </div>
+    <a href="#" class="btn-outline" style="align-self:flex-end;">All Programs</a>
+  </div>
+  <div class="prog-grid">
+    <div class="prog-card">
+      <div class="prog-num">01</div>
+      <span class="prog-icon">🏋️</span>
+      <div class="prog-name">Powerlifting</div>
+      <div class="prog-desc">Squat, bench, deadlift. Our periodized programming builds elite-level strength from foundation to competition.</div>
+      <div class="prog-bar"></div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-num">02</div>
+      <span class="prog-icon">⚡</span>
+      <div class="prog-name">HIIT & Conditioning</div>
+      <div class="prog-desc">High-output intervals engineered to torch fat and build cardiovascular endurance you can actually feel.</div>
+      <div class="prog-bar"></div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-num">03</div>
+      <span class="prog-icon">🤸</span>
+      <div class="prog-name">Functional Athletics</div>
+      <div class="prog-desc">Movement mastery. Mobility, agility, and explosive power that transfers to real sport performance.</div>
+      <div class="prog-bar"></div>
+    </div>
+    <div class="prog-card">
+      <div class="prog-num">04</div>
+      <span class="prog-icon">🥊</span>
+      <div class="prog-name">Combat Training</div>
+      <div class="prog-desc">Boxing, MMA conditioning, and kickboxing. Hit harder, move faster, and build a fighter's discipline.</div>
+      <div class="prog-bar"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRAINERS -->
+<section class="trainers" id="trainers">
+  <div class="sec-head">
+    <div>
+      <div class="sec-tag">The Team</div>
+      <h2>COACHED BY<br>THE BEST</h2>
+    </div>
+  </div>
+  <div class="trainer-grid">
+    <div class="trainer-card">
+      <div class="trainer-visual v1">
+        <svg class="silhouette" width="160" height="260" viewBox="0 0 160 260">
+          <ellipse cx="80" cy="38" rx="26" ry="28" fill="#2a2a2a"/>
+          <path d="M36 100 Q42 68 80 66 Q118 68 124 100 L130 180 L110 182 L106 140 L104 230 L56 230 L54 140 L50 182 L30 180 Z" fill="#242424"/>
+          <path d="M36 100 L18 160 L38 168 L50 120" fill="#222"/>
+          <path d="M124 100 L142 160 L122 168 L110 120" fill="#222"/>
+        </svg>
+        <div class="trainer-overlay"></div>
+        <div class="trainer-socials">
+          <div class="social-btn">IG</div>
+        </div>
+      </div>
+      <div class="trainer-info">
+        <div class="trainer-spec">Head of Strength</div>
+        <div class="trainer-name">Marcus Dlamini</div>
+        <div class="trainer-exp">12 yrs experience · IPF Certified Coach</div>
+      </div>
+    </div>
+    <div class="trainer-card">
+      <div class="trainer-visual v2">
+        <svg class="silhouette" width="150" height="260" viewBox="0 0 150 260">
+          <ellipse cx="75" cy="36" rx="22" ry="25" fill="#2e1a1a"/>
+          <path d="M34 96 Q40 66 75 64 Q110 66 116 96 L122 175 L102 177 L98 138 L97 228 L53 228 L52 138 L48 177 L28 175 Z" fill="#281414"/>
+          <path d="M34 96 L16 155 L36 163 L48 116" fill="#251010"/>
+          <path d="M116 96 L134 155 L114 163 L102 116" fill="#251010"/>
+        </svg>
+        <div class="trainer-overlay"></div>
+        <div class="trainer-socials">
+          <div class="social-btn">IG</div>
+        </div>
+      </div>
+      <div class="trainer-info">
+        <div class="trainer-spec">HIIT & Conditioning</div>
+        <div class="trainer-name">Yemi Okafor</div>
+        <div class="trainer-exp">8 yrs experience · CSCS Certified</div>
+      </div>
+    </div>
+    <div class="trainer-card">
+      <div class="trainer-visual v3">
+        <svg class="silhouette" width="155" height="260" viewBox="0 0 155 260">
+          <ellipse cx="77" cy="37" rx="24" ry="26" fill="#1a1a2a"/>
+          <path d="M35 98 Q41 67 77 65 Q113 67 119 98 L125 176 L105 178 L101 139 L100 229 L54 229 L53 139 L49 178 L29 176 Z" fill="#141420"/>
+          <path d="M35 98 L17 157 L37 165 L49 118" fill="#121218"/>
+          <path d="M119 98 L137 157 L117 165 L101 118" fill="#121218"/>
+        </svg>
+        <div class="trainer-overlay"></div>
+        <div class="trainer-socials">
+          <div class="social-btn">IG</div>
+        </div>
+      </div>
+      <div class="trainer-info">
+        <div class="trainer-spec">Combat & Functional</div>
+        <div class="trainer-name">Ashwin Naidoo</div>
+        <div class="trainer-exp">10 yrs experience · MMA & S&C Coach</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRANSFORM -->
+<section class="transform">
+  <div class="transform-visual">
+    <div class="big-quote">"</div>
+    <div class="transform-bars">
+      <div>
+        <div class="t-bar-label"><span>Fat Loss</span><span>94%</span></div>
+        <div class="t-bar-track"><div class="t-bar-fill" style="width:94%;animation-delay:0.1s"></div></div>
+      </div>
+      <div>
+        <div class="t-bar-label"><span>Strength Gain</span><span>88%</span></div>
+        <div class="t-bar-track"><div class="t-bar-fill" style="width:88%;animation-delay:0.3s"></div></div>
+      </div>
+      <div>
+        <div class="t-bar-label"><span>Endurance</span><span>91%</span></div>
+        <div class="t-bar-track"><div class="t-bar-fill" style="width:91%;animation-delay:0.5s"></div></div>
+      </div>
+      <div>
+        <div class="t-bar-label"><span>Member Retention</span><span>96%</span></div>
+        <div class="t-bar-track"><div class="t-bar-fill" style="width:96%;animation-delay:0.7s"></div></div>
+      </div>
+    </div>
+    <div style="margin-top:2.5rem;padding:1.5rem;border:1px solid var(--border);background:var(--dark);">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-style:italic;color:var(--muted);line-height:1.6;">"Lost 22kg in 5 months. The coaches don't let you make excuses. Best decision of my life."</div>
+      <div style="font-size:0.75rem;color:var(--red);font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-top:0.8rem;">— Thabo M., Member since 2023</div>
+    </div>
+  </div>
+  <div class="transform-content">
+    <div class="sec-tag">Real Results</div>
+    <h2>NUMBERS<br>DON'T LIE</h2>
+    <p>We track everything. Our members' progress data proves that structured programming, expert coaching, and the right environment produce results that last — not just for 12 weeks, but for life.</p>
+    <p>Every new member gets a full fitness assessment, goal-setting session, and personalised programme blueprint on day one.</p>
+    <a href="#pricing" class="btn-primary">Claim Your Free Week</a>
+    <div class="results-row">
+      <div class="r-stat">
+        <span class="r-num">2,400+</span>
+        <span class="r-label">Transformations</span>
+      </div>
+      <div class="r-stat">
+        <span class="r-num">97%</span>
+        <span class="r-label">Would Recommend</span>
+      </div>
+      <div class="r-stat">
+        <span class="r-num">9yrs</span>
+        <span class="r-label">In Johannesburg</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section class="schedule" id="schedule">
+  <div class="sec-tag">Weekly Schedule</div>
+  <h2 style="font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:2.5rem;text-transform:uppercase;letter-spacing:-0.01em;">CLASS TIMETABLE</h2>
+  <div class="schedule-grid">
+    <div class="day-col">
+      <div class="day-name">Mon</div>
+      <div class="class-pill"><strong>Powerlifting</strong>6:00 AM</div>
+      <div class="class-pill"><strong>HIIT</strong>12:00 PM</div>
+      <div class="class-pill"><strong>Boxing</strong>6:00 PM</div>
+    </div>
+    <div class="day-col">
+      <div class="day-name">Tue</div>
+      <div class="class-pill"><strong>Functional</strong>7:00 AM</div>
+      <div class="class-pill"><strong>Conditioning</strong>5:30 PM</div>
+    </div>
+    <div class="day-col">
+      <div class="day-name">Wed</div>
+      <div class="class-pill"><strong>Powerlifting</strong>6:00 AM</div>
+      <div class="class-pill"><strong>MMA Basics</strong>12:00 PM</div>
+      <div class="class-pill"><strong>HIIT</strong>6:30 PM</div>
+    </div>
+    <div class="day-col">
+      <div class="day-name">Thu</div>
+      <div class="class-pill"><strong>Athletics</strong>7:00 AM</div>
+      <div class="class-pill"><strong>Strength</strong>5:30 PM</div>
+    </div>
+    <div class="day-col">
+      <div class="day-name">Fri</div>
+      <div class="class-pill"><strong>HIIT</strong>6:00 AM</div>
+      <div class="class-pill"><strong>Boxing</strong>12:00 PM</div>
+      <div class="class-pill"><strong>Open Gym</strong>6:00 PM</div>
+    </div>
+    <div class="day-col">
+      <div class="day-name">Sat</div>
+      <div class="class-pill"><strong>Boot Camp</strong>8:00 AM</div>
+      <div class="class-pill"><strong>Functional</strong>10:00 AM</div>
+    </div>
+    <div class="day-col">
+      <div class="day-name">Sun</div>
+      <div class="class-pill rest"><strong>Open Gym</strong>9:00 AM</div>
+      <div class="class-pill rest"><strong>Recovery</strong>11:00 AM</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="pricing" id="pricing">
+  <div class="sec-head">
+    <div>
+      <div class="sec-tag">Membership</div>
+      <h2>NO TRICKS.<br>JUST RESULTS.</h2>
+    </div>
+  </div>
+  <div class="plan-grid">
+    <div class="plan-card">
+      <div class="plan-name">Grind</div>
+      <div class="plan-price"><sup>R</sup>499</div>
+      <div class="plan-period">per month · no lock-in</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>Gym floor access</li>
+        <li>Locker rooms & showers</li>
+        <li>Fitness assessment</li>
+        <li class="off">Group classes</li>
+        <li class="off">Personal training sessions</li>
+        <li class="off">Sauna & recovery suite</li>
+      </ul>
+      <a href="#" class="btn-outline" style="display:block;text-align:center;">Get Started</a>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-badge">Most Popular</div>
+      <div class="plan-name">Warrior</div>
+      <div class="plan-price"><sup>R</sup>849</div>
+      <div class="plan-period">per month · no lock-in</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>Everything in Grind</li>
+        <li>Unlimited group classes</li>
+        <li>2 PT sessions / month</li>
+        <li>Nutrition consultation</li>
+        <li>Sauna & recovery suite</li>
+        <li class="off">Priority coach access</li>
+      </ul>
+      <a href="#" class="btn-primary" style="display:block;text-align:center;">Join Now</a>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">Elite</div>
+      <div class="plan-price"><sup>R</sup>1,499</div>
+      <div class="plan-period">per month · no lock-in</div>
+      <div class="plan-divider"></div>
+      <ul class="plan-features">
+        <li>Everything in Warrior</li>
+        <li>Unlimited PT sessions</li>
+        <li>Priority coach access</li>
+        <li>Personalised programming</li>
+        <li>Guest passes (×4/month)</li>
+        <li>Dedicated locker</li>
+      </ul>
+      <a href="#" class="btn-outline" style="display:block;text-align:center;">Go Elite</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-banner">
+  <div>
+    <h2>YOUR FIRST<br>WEEK IS FREE.</h2>
+    <p style="color:rgba(255,255,255,0.75);font-size:1rem;margin-top:0.8rem;font-weight:300;">No commitment. No credit card. Just show up.</p>
+  </div>
+  <a href="#" class="btn-white">Claim Free Week →</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="logo">IRON <span>REP</span>UBLIC</div>
+      <p>Johannesburg's premier strength and conditioning facility. Built for those who refuse to settle.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Programs</h4>
+      <ul>
+        <li><a href="#">Powerlifting</a></li>
+        <li><a href="#">HIIT</a></li>
+        <li><a href="#">Functional</a></li>
+        <li><a href="#">Combat</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>The Club</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Trainers</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">Schedule</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="#">14 Steel Street, Sandton</a></li>
+        <li><a href="#">info@ironrepublic.co.za</a></li>
+        <li><a href="#">+27 11 000 0000</a></li>
+        <li><a href="#">Instagram</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2025 Iron Republic. All rights reserved.</div>
+    <div class="footer-copy">Privacy Policy · Terms</div>
+  </div>
+</footer>
+
+<script>
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top = my + 'px';
+});
+
+function animateRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px';
+  ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+document.querySelectorAll('a, button, .prog-card, .trainer-card, .plan-card').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '20px';
+    cursor.style.height = '20px';
+    ring.style.width = '54px';
+    ring.style.height = '54px';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '12px';
+    cursor.style.height = '12px';
+    ring.style.width = '38px';
+    ring.style.height = '38px';
+  });
+});
+</script>
+</body>
+</html>
